@@ -31,6 +31,8 @@
     <system:String x:Key="Test_Mode_Tooltip">Kịch bản đang được chỉnh sửa sẽ bị trì hoãn trong một khoảng thời gian ở mỗi bước và đánh dấu bước đang chạy.</system:String>
     <system:String x:Key="Test_Delay">Trì hoãn kiểm tra (ms):</system:String>
     <system:String x:Key="Topmost_Option">Luôn ở trên cùng :</system:String>
+    <system:String x:Key="Toast_Option">Thông báo :</system:String>
+    <system:String x:Key="Toast_Tooltip">Hiện thị một thông báo nhỏ ở góc dưới bên phải khi phím tắt bật hoặc tắt.</system:String>
     <system:String x:Key="Website">Trang web</system:String>
     <system:String x:Key="Website_Note">Nếu bạn không biết cách sử dụng điều này, bạn có thể truy cập trang web này để xem</system:String>
 

@@ -31,6 +31,8 @@
     <system:String x:Key="Test_Mode_Tooltip">Skript, ki se ureja, bo zakasnjen za določen čas pri vsakem koraku in označil tekoči korak.</system:String>
     <system:String x:Key="Test_Delay">Zakasnitev preskusa(ms):</system:String>
     <system:String x:Key="Topmost_Option">Vedno na vrhu :</system:String>
+    <system:String x:Key="Toast_Option">Obvestilo :</system:String>
+    <system:String x:Key="Toast_Tooltip">Ko se bližnjice vklopijo ali izklopijo, se v spodnjem desnem kotu prikaže majhno obvestilo.</system:String>
     <system:String x:Key="Website">Spletna stran</system:String>
     <system:String x:Key="Website_Note">Če ne veste, kako uporabljati to, si oglejte to spletno stran</system:String>
 

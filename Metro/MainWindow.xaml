@@ -558,6 +558,7 @@
             <RowDefinition Height="1*"/>
             <RowDefinition Height="1*" />
             <RowDefinition Height="1*" />
+            <RowDefinition Height="1*" />
         </Grid.RowDefinitions>
         
         <TextBlock MinWidth="110"><Run FontSize="16" Foreground="Black" Text="{DynamicResource Hide_on_start_Option}"></Run></TextBlock>
@@ -573,6 +574,9 @@
         <TextBlock Grid.Row="2" Grid.Column="3" Margin="0,0,0,0"><Run FontSize="16" Foreground="Black" Text="{DynamicResource Test_Delay}"></Run></TextBlock>   
         <Slider Grid.Row="2" Grid.Column="4" x:Name="TestMode_Slider" ValueChanged="TestMode_Slider_ValueChanged"  Height="20" Width="150" Maximum="5000" IsSnapToTickEnabled="True" TickFrequency="100" AutoToolTipPlacement="TopLeft" AutoToolTipPrecision="0" Margin="0,0,0,0"></Slider>
 
+        
+        <TextBlock Grid.Row="3"><Run FontSize="16" Foreground="Black" Text="{DynamicResource Toast_Option}"></Run></TextBlock>
+        <Controls:ToggleSwitch Grid.Row="3" Grid.Column="1" Toggled="Toast_Toggle_Toggled" Name="Toast_Toggle" Height="28" ToolTip="{DynamicResource Toast_Tooltip}" ToolTipService.InitialShowDelay="0" Margin="0,-5,0,0"></Controls:ToggleSwitch>
     </Grid>
                             
                         </TextBlock>

@@ -18,7 +18,7 @@ namespace Metro
             OnOff_Hotkey,Run_Hotkey,Stop_Hotkey,
             TypeOfKeyboardInput;
 
-        public bool ShowBalloon = false, Topmost, HideOnSatrt, AutoStart,
+        public bool ShowBalloon = false, ShowToast = true, Topmost, HideOnSatrt, AutoStart,
             OnOff_AltKey, Run_AltKey, Stop_AltKey,
             OnOff_CrtlKey, Run_CrtlKey, Stop_CrtlKey;
 
@@ -72,6 +72,12 @@ namespace Metro
             if (data["Def"]["ShowBalloon"] == null)
             {
                 data["Def"]["ShowBalloon"] = "0";
+            }
+
+            //  ShowToast
+            if (data["Def"]["ShowToast"] == null)
+            {
+                data["Def"]["ShowToast"] = "1";
             }
 
             //  ON_OFF Hotkey
@@ -185,6 +191,7 @@ namespace Metro
 
             TypeOfKeyboardInput = data["Def"]["TypeOfKeyboardInput"];
             ShowBalloon = data["Def"]["ShowBalloon"].Equals("1") ? true : false;
+            ShowToast = data["Def"]["ShowToast"].Equals("1") ? true : false;
             HideOnSatrt = data["Def"]["HideOnSatrt"].Equals("1") ? true : false;
             AutoStart = data["Def"]["AutoStart"].Equals("1") ? true : false;
             TestMode = data["Def"]["TestMode"];
@@ -224,6 +231,7 @@ namespace Metro
             data["Def"]["Topmost"] = Topmost ? "1" : "0";
             data["Def"]["Language"] = Language;
 
+            data["Def"]["ShowToast"] = ShowToast ? "1" : "0";
             data["Def"]["TestMode_Delay"] = TestMode_Delay.ToString();
 
             parser.WriteFile(iniPath, data);          

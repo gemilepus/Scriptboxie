@@ -314,7 +314,15 @@ namespace Metro
 
             MSG_SHOW = RegisterWindowMessage("Scriptboxie Message");
 
+            System.ComponentModel.DependencyPropertyDescriptor.FromProperty(ContentProperty, typeof(System.Windows.Controls.Button)).AddValueChanged(Btn_ON, Btn_ON_ContentChanged);
+
             //mTest();
+        }
+
+        private void Btn_ON_ContentChanged(object sender, EventArgs e)
+        {
+            if (!mSettingHelper.ShowToast) return;
+            Toast.Show((Btn_ON.Content == null ? "" : Btn_ON.Content.ToString()) +( Btn_ON.Content.Equals("ON") ? "\nHotkeys working" : "\nHotkeys stopped"));
         }
 
         private void mTest()
@@ -1848,6 +1856,9 @@ namespace Metro
             // Load Topmost setting
             Top_Toggle.IsOn = mSettingHelper.Topmost;
 
+            // Load Toast notification setting
+            Toast_Toggle.IsOn = mSettingHelper.ShowToast;
+
             KListener();
 
             Main_GlobalKeyUpHook = Hook.GlobalEvents();
@@ -3298,6 +3309,11 @@ namespace Metro
         {
             TestMode_Delay = (int)TestMode_Slider.Value;
             mSettingHelper.TestMode_Delay = TestMode_Delay;
+        }
+
+        private void Toast_Toggle_Toggled(object sender, RoutedEventArgs e)
+        {
+            mSettingHelper.ShowToast = Toast_Toggle.IsOn;
         }
 
         private void RadioButton_Checked(object sender, RoutedEventArgs e)
