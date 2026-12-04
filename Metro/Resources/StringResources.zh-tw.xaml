@@ -31,7 +31,7 @@
     <system:String x:Key="Test_Mode_Tooltip">當執行編輯中的腳本時，每一步都會延遲一段時間並且會標示正在執行的那一步。</system:String>
     <system:String x:Key="Test_Delay">測試延遲(ms):</system:String>
     <system:String x:Key="Topmost_Option">置頂 :</system:String>
-    <system:String x:Key="Toast_Option">Toast 通知 :</system:String>
+    <system:String x:Key="Toast_Option">通知 :</system:String>
     <system:String x:Key="Toast_Tooltip">快捷鍵開啟或關閉時，會在螢幕右下角顯示小通知。</system:String>
     <system:String x:Key="Website">網站</system:String>
     <system:String x:Key="Website_Note">如果您不知道怎麼使用這個，可以到這個網站看看</system:String>

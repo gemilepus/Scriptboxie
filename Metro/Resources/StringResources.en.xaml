@@ -31,7 +31,7 @@
     <system:String x:Key="Test_Mode_Tooltip">The script being edited will delayed for a period of time  every step and mark the running step.</system:String>
     <system:String x:Key="Test_Delay">Test Delay(ms):</system:String>
     <system:String x:Key="Topmost_Option">Topmost :</system:String>
-    <system:String x:Key="Toast_Option">Toast :</system:String>
+    <system:String x:Key="Toast_Option">Notification :</system:String>
     <system:String x:Key="Toast_Tooltip">Show a small notification in the bottom-right corner when the hotkeys turn ON or OFF.</system:String>
     <system:String x:Key="Website">Website</system:String>
     <system:String x:Key="Website_Note">If you don't know how to use this, you can go to this website to have a look</system:String>
