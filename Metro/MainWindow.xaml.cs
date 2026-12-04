@@ -322,7 +322,7 @@ namespace Metro
         private void Btn_ON_ContentChanged(object sender, EventArgs e)
         {
             if (!mSettingHelper.ShowToast) return;
-            Toast.Show((Btn_ON.Content == null ? "" : Btn_ON.Content.ToString()) +( Btn_ON.Content.Equals("ON") ? "\nHotkeys working" : "\nHotkeys stopped"));
+            Toast.Show((Btn_ON.Content == null ? "" : Btn_ON.Content.ToString()) +( Btn_ON.Content.Equals("ON") ? "\nHotkeys working" : "\nHotkeys stopped"), Btn_ON.Content.Equals("ON"));
         }
 
         private void mTest()

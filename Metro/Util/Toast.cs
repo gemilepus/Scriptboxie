@@ -30,6 +30,8 @@ namespace Metro
         private readonly DoubleAnimation _fade;
         private bool _closing;
 
+        private readonly Border _border;
+
         private static Brush AccentBrush()
         {
             object b = Application.Current != null ? Application.Current.TryFindResource("MahApps.Brushes.AccentBase") : null;
@@ -37,6 +39,11 @@ namespace Metro
             b = Application.Current != null ? Application.Current.TryFindResource("MahApps.Brushes.Highlight") : null;
             if (b is SolidColorBrush) return (SolidColorBrush)b;
             return new SolidColorBrush(Colors.Orange);
+        }
+
+        private static Brush GrayBrush()
+        {
+            return new SolidColorBrush(Color.FromRgb(0x80, 0x80, 0x80));
         }
 
         private Toast()
@@ -53,7 +60,7 @@ namespace Metro
             Left = -10000;
             Top = -10000;
 
-            var border = new Border
+            var border = _border = new Border
             {
                 CornerRadius = new CornerRadius(8),
                 Background = AccentBrush(),
@@ -99,7 +106,9 @@ namespace Metro
             ShowWindow(hwnd, SW_SHOWNOACTIVATE);
         }
 
-        public static void Show(string text)
+        public static void Show(string text) => Show(text, true);
+
+        public static void Show(string text, bool on)
         {
             if (_current == null) _current = new Toast();
             Toast t = _current;
@@ -108,6 +117,7 @@ namespace Metro
             t._timer.Stop();
             t.BeginAnimation(OpacityProperty, null);
             t.Opacity = 1;
+            t._border.Background = on ? AccentBrush() : GrayBrush();
             t._text.Text = text;
 
             if (!t.IsVisible) t.Show();
