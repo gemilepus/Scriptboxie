@@ -18,7 +18,7 @@ namespace Metro
             OnOff_Hotkey,Run_Hotkey,Stop_Hotkey,
             TypeOfKeyboardInput;
 
-        public bool ShowBalloon = false, ShowToast = true, Topmost, HideOnSatrt, AutoStart,
+        public bool ShowBalloon = false, ShowToast = true, Topmost, HideOnSatrt, AutoStart, AutoStartAdmin,
             OnOff_AltKey, Run_AltKey, Stop_AltKey,
             OnOff_CrtlKey, Run_CrtlKey, Stop_CrtlKey;
 
@@ -139,6 +139,12 @@ namespace Metro
                 data["Def"]["AutoStart"] = "0";
             }
 
+            // AutoStartAdmin
+            if (data["Def"]["AutoStartAdmin"] == null)
+            {
+                data["Def"]["AutoStartAdmin"] = "0";
+            }
+
             // TestMode
             if (data["Def"]["TestMode"] == null)
             {
@@ -194,6 +200,7 @@ namespace Metro
             ShowToast = data["Def"]["ShowToast"].Equals("1") ? true : false;
             HideOnSatrt = data["Def"]["HideOnSatrt"].Equals("1") ? true : false;
             AutoStart = data["Def"]["AutoStart"].Equals("1") ? true : false;
+            AutoStartAdmin = data["Def"]["AutoStartAdmin"].Equals("1") ? true : false;
             TestMode = data["Def"]["TestMode"];
             Topmost = data["Def"]["Topmost"].Equals("1") ? true : false;
             Language = data["Def"]["Language"];
@@ -227,6 +234,7 @@ namespace Metro
             data["Def"]["TypeOfKeyboardInput"] = TypeOfKeyboardInput;
             data["Def"]["HideOnSatrt"] = HideOnSatrt ? "1" : "0";
             data["Def"]["AutoStart"] = AutoStart ? "1" : "0";
+            data["Def"]["AutoStartAdmin"] = AutoStartAdmin ? "1" : "0";
             data["Def"]["TestMode"] = TestMode;
             data["Def"]["Topmost"] = Topmost ? "1" : "0";
             data["Def"]["Language"] = Language;

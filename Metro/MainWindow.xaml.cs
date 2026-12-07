@@ -66,6 +66,11 @@ namespace Metro
         private bool TestMode = false;
         private int TestMode_Delay = 0;
 
+        private bool SettingsUiReady = false;
+        private bool AutoStartTask_Toggle_Suppress = false;
+
+        private bool AdminNoticeShown = false;
+
         #region Globalmousekeyhook
         private static IKeyboardMouseEvents m_GlobalHook, Main_GlobalHook, Main_GlobalKeyUpHook;
 
@@ -1859,6 +1864,13 @@ namespace Metro
             // Load Toast notification setting
             Toast_Toggle.IsOn = mSettingHelper.ShowToast;
 
+            AutoStartTask_Toggle_Suppress = true;
+            AutoStartTask_Toggle.IsOn = AutoStart.IsTaskRegistered();
+            AutoStartTask_Toggle_Suppress = false;
+            mSettingHelper.AutoStartAdmin = AutoStartTask_Toggle.IsOn;
+
+            SettingsUiReady = true;
+
             KListener();
 
             Main_GlobalKeyUpHook = Hook.GlobalEvents();
@@ -1943,6 +1955,17 @@ namespace Metro
             else
             {
                 this.Hide();
+            }
+
+            if (!AdminNoticeShown)
+            {
+                AdminNoticeShown = true;
+
+                this.ShowMessageAsync("Administrator",
+                    IsAdmin ? "Running with administrator."
+                            : "NOT running with administrator.",
+                    MessageDialogStyle.Affirmative,
+                    new MetroDialogSettings { AffirmativeButtonText = "OK" });
             }
         }
 
@@ -3286,6 +3309,48 @@ namespace Metro
         {
             AutoStart.SetAutoStart(AutoStart_Toggle.IsOn);
             mSettingHelper.AutoStart = AutoStart_Toggle.IsOn;
+
+            if (SettingsUiReady && AutoStart_Toggle.IsOn && AutoStartTask_Toggle.IsOn)
+            {
+                AutoStartTask_Toggle.IsOn = false;
+            }
+        }
+
+        private void AutoStartTask_Toggle_Toggled(object sender, RoutedEventArgs e)
+        {
+            if (AutoStartTask_Toggle_Suppress || !SettingsUiReady) return;
+
+            bool enable = AutoStartTask_Toggle.IsOn;
+
+            string error;
+            AutoStart.Result result = AutoStart.SetScheduledAutoStart(enable, out error);
+
+            if (result != AutoStart.Result.Success)
+            {
+                AutoStartTask_Toggle_Suppress = true;
+                AutoStartTask_Toggle.IsOn = !enable;
+                AutoStartTask_Toggle_Suppress = false;
+
+                if (result == AutoStart.Result.Cancelled)
+                {
+                    Toast.Show("Cancelled: administrator rights are needed", false);
+                }
+                else
+                {
+                    this.ShowMessageAsync("Scriptboxie", "Could not change the scheduled task. Administrator rights are needed." +
+                        (error.Equals("") ? "" : "\n\n" + error));
+                }
+                return;
+            }
+
+            mSettingHelper.AutoStartAdmin = enable;
+
+            if (enable && AutoStart_Toggle.IsOn)
+            {
+                AutoStart_Toggle.IsOn = false;
+            }
+
+            Toast.Show(enable ? "Auto start as administrator is on" : "Auto start as administrator is off", enable);
         }
 
 
