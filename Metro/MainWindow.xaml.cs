@@ -1510,8 +1510,6 @@ namespace Metro
         private IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
         {
             //Console.WriteLine(lParam);
-            // This runs inside the window procedure: an exception here escapes to
-            // the dispatcher and kills the process, so everything is guarded.
             try
             {
             if (msg == MSG_SHOW)
@@ -1620,7 +1618,6 @@ namespace Metro
             }
             catch (Exception ex)
             {
-                // Never let a window-message handler take the process down.
                 ErrorLog.Write("WndProc", ex);
             }
 
@@ -3340,7 +3337,7 @@ namespace Metro
 
                 if (result == AutoStart.Result.Cancelled)
                 {
-                    Toast.Show("Cancelled: administrator rights are needed", false);
+  
                 }
                 else
                 {
@@ -3356,8 +3353,6 @@ namespace Metro
             {
                 AutoStart_Toggle.IsOn = false;
             }
-
-            Toast.Show(enable ? "Auto start as administrator is on" : "Auto start as administrator is off", enable);
         }
 
 
