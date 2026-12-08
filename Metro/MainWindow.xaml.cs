@@ -69,8 +69,6 @@ namespace Metro
         private bool SettingsUiReady = false;
         private bool AutoStartTask_Toggle_Suppress = false;
 
-        private bool AdminNoticeShown = false;
-
         #region Globalmousekeyhook
         private static IKeyboardMouseEvents m_GlobalHook, Main_GlobalHook, Main_GlobalKeyUpHook;
 
@@ -1512,45 +1510,57 @@ namespace Metro
         private IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
         {
             //Console.WriteLine(lParam);
+            // This runs inside the window procedure: an exception here escapes to
+            // the dispatcher and kills the process, so everything is guarded.
+            try
+            {
             if (msg == MSG_SHOW)
             {
-                if (wParam.ToString().Equals("9487"))
+                string msgParam = wParam.ToString();
+
+                if (msgParam.Equals("9487"))
                 {
                     Ring.IsActive = false;
                 }
 
-                if (wParam.ToString().Equals("9486"))
+                if (msgParam.Equals("9486"))
                 {
-                    System.Windows.Clipboard.SetText(copy);
+                    ClipboardSafe.SetText(copy);
                 }
 
-                if (wParam.ToString().Equals("9485"))
+                if (msgParam.Equals("9485"))
                 {
-                    ClipboardText = System.Windows.Clipboard.GetText();
+                    // The clipboard can be unreadable (CLIPBRD_E_BAD_DATA) when a
+                    // script is started right after logon. Keep the old value then.
+                    ClipboardText = ClipboardSafe.GetText(ClipboardText);
                 }
 
                 // TestMode - mark step
-                if (wParam.ToString().Substring(0, 1).Equals("8"))
+                if (msgParam.Length == 5 && msgParam.Substring(0, 1).Equals("8"))
                 {
                     DataGridRow row = (DataGridRow)mDataGrid.ItemContainerGenerator.ContainerFromIndex(LastNumber);
-                    if (row != null)
+                    if (row != null && LastNumber >= 0 && LastNumber < mDataTable.Count)
                     {
                         mDataTable[LastNumber].flag = false;
                     }
 
-                    int number = int.Parse(wParam.ToString().Substring(1, 4));
-                    row = (DataGridRow)mDataGrid.ItemContainerGenerator.ContainerFromIndex(number);
-                    if (row != null)
+                    int number;
+                    if (int.TryParse(msgParam.Substring(1, 4), out number) &&
+                        number >= 0 && number < mDataTable.Count)
                     {
-                        LastNumber = number;
-                        mDataTable[number].flag = true;
-                    }
+                        row = (DataGridRow)mDataGrid.ItemContainerGenerator.ContainerFromIndex(number);
+                        if (row != null)
+                        {
+                            LastNumber = number;
+                            mDataTable[number].flag = true;
+                        }
 
-                    mDataGrid.Items.Refresh();
+                        mDataGrid.Items.Refresh();
+                    }
                 }
 
                 // Update Thread status
-                if (wParam.ToString().Equals("1001"))
+                if (msgParam.Equals("1001"))
                 {
                     for (int i = 0; i < _workerThreads.Count; i++)
                     {
@@ -1569,7 +1579,7 @@ namespace Metro
                 }
 
                 // On ScriptEnd delay 100ms
-                if (wParam.ToString().Equals("1000"))
+                if (msgParam.Equals("1000"))
                 {
                     System.Windows.Window window = System.Windows.Window.GetWindow(this);
                     var wih = new WindowInteropHelper(window);
@@ -1592,9 +1602,9 @@ namespace Metro
                     TempThread.Start();
                 }
 
-                if (wParam.ToString().Substring(0, 2).Equals("22"))
+                if (msgParam.Length >= 2 && msgParam.Substring(0, 2).Equals("22"))
                 {
-                    switch (wParam.ToString())
+                    switch (msgParam)
                     {
                         case "2200":
                             this.ShowMessageAsync("Load_Script_to_DataTable", "Error!");
@@ -1607,6 +1617,13 @@ namespace Metro
                 }
 
             }
+            }
+            catch (Exception ex)
+            {
+                // Never let a window-message handler take the process down.
+                ErrorLog.Write("WndProc", ex);
+            }
+
             return IntPtr.Zero;
         }
         private void CreateMessage(string Param)
@@ -1842,6 +1859,7 @@ namespace Metro
             HideOnSatrt_Toggle.IsOn = mSettingHelper.HideOnSatrt;
 
             AutoStart_Toggle.IsOn = mSettingHelper.AutoStart;
+            AutoStartTask_Toggle.IsEnabled = IsAdmin;
 
             // Load TestMode setting
             if (!mSettingHelper.TestMode.Equals("0"))
@@ -1955,17 +1973,6 @@ namespace Metro
             else
             {
                 this.Hide();
-            }
-
-            if (!AdminNoticeShown)
-            {
-                AdminNoticeShown = true;
-
-                this.ShowMessageAsync("Administrator",
-                    IsAdmin ? "Running with administrator."
-                            : "NOT running with administrator.",
-                    MessageDialogStyle.Affirmative,
-                    new MetroDialogSettings { AffirmativeButtonText = "OK" });
             }
         }
 
