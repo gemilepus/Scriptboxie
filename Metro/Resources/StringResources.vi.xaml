@@ -27,6 +27,8 @@
     <system:String x:Key="Normal">Bình thường</system:String>
     <system:String x:Key="Hide_on_start_Option">Ẩn khi bắt đầu :</system:String>
     <system:String x:Key="AutoStart_Option">Tự động khởi động :</system:String>
+    <system:String x:Key="AutoStartAdmin_Option">Tự động khởi động (quản trị viên) :</system:String>
+    <system:String x:Key="AutoStartAdmin_Tooltip">Cần quyền quản trị viên</system:String>
     <system:String x:Key="Test_Mode_Option">Chế độ Thử nghiệm :</system:String>
     <system:String x:Key="Test_Mode_Tooltip">Kịch bản đang được chỉnh sửa sẽ bị trì hoãn trong một khoảng thời gian ở mỗi bước và đánh dấu bước đang chạy.</system:String>
     <system:String x:Key="Test_Delay">Trì hoãn kiểm tra (ms):</system:String>

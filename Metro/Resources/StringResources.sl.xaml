@@ -27,6 +27,8 @@
     <system:String x:Key="Normal">Običajna</system:String>
     <system:String x:Key="Hide_on_start_Option">Skrij ob zagonu :</system:String>
     <system:String x:Key="AutoStart_Option">Samodejni zagon :</system:String>
+    <system:String x:Key="AutoStartAdmin_Option">Samodejni zagon (skrbnik) :</system:String>
+    <system:String x:Key="AutoStartAdmin_Tooltip">Potrebne so skrbniške pravice</system:String>
     <system:String x:Key="Test_Mode_Option">Preskusni način :</system:String>
     <system:String x:Key="Test_Mode_Tooltip">Skript, ki se ureja, bo zakasnjen za določen čas pri vsakem koraku in označil tekoči korak.</system:String>
     <system:String x:Key="Test_Delay">Zakasnitev preskusa(ms):</system:String>
