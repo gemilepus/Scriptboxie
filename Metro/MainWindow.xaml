@@ -560,20 +560,20 @@
         <TextBlock TextAlignment="Right" HorizontalAlignment="Right" Margin="0,0,8,0"><Run FontSize="16" Foreground="Black" Text="{DynamicResource Hide_on_start_Option}"></Run></TextBlock>
         <Controls:ToggleSwitch Grid.Column="1" Toggled="HideOnSatrt_Toggle_Toggled" Name="HideOnSatrt_Toggle" Height="28" Margin="0,-5,0,0"></Controls:ToggleSwitch>
         
-         <TextBlock Grid.Column="3" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,8,1.3"><Run FontSize="16" Foreground="Black" Text="{DynamicResource AutoStart_Option}"></Run></TextBlock>   
+         <TextBlock Grid.Column="3" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,8,1.3"><Run FontSize="16" Foreground="Black" Text="{DynamicResource AutoStart_Normal_Option}"></Run></TextBlock>   
          <Controls:ToggleSwitch Grid.Column="4" Toggled="AutoStart_Toggle_Toggled" Name="AutoStart_Toggle" Height="28" Margin="0,-5,0,0"></Controls:ToggleSwitch>
         
         <TextBlock Grid.Row="1" HorizontalAlignment="Right" Margin="0,0,8,0"><Run FontSize="16" Foreground="Black" Text="{DynamicResource Topmost_Option}"></Run></TextBlock>                          
         <Controls:ToggleSwitch Grid.Row="1" Grid.Column="1" Name="Top_Toggle" Toggled="Top_Toggle_Toggled" Height="28" Margin="0,-5,0,0"></Controls:ToggleSwitch>
         
-        <TextBlock Grid.Row="1" Grid.Column="3" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,8,1.3"><Run FontSize="16" Foreground="Black" Text="{DynamicResource AutoStartAdmin_Option}"></Run></TextBlock>
+        <TextBlock Grid.Row="1" Grid.Column="3" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,8,1.3"><Run FontSize="16" Foreground="Black" Text="{DynamicResource AutoStart_Admin_Option}"></Run></TextBlock>
         <Border Grid.Row="1" Grid.Column="4" Background="Transparent" Margin="0,-5,0,0" ToolTipService.InitialShowDelay="0">
             <Border.Style>
                 <Style TargetType="Border">
-                    <Setter Property="ToolTip" Value="{DynamicResource AutoStart_Option}"></Setter>
+                    <Setter Property="ToolTip" Value="{DynamicResource AutoStart_Admin_Option}"></Setter>
                     <Style.Triggers>
                         <DataTrigger Binding="{Binding ElementName=AutoStartTask_Toggle, Path=IsEnabled}" Value="False">
-                            <Setter Property="ToolTip" Value="{DynamicResource AutoStartAdmin_Tooltip}"></Setter>
+                            <Setter Property="ToolTip" Value="{DynamicResource AutoStart_Admin_Tooltip}"></Setter>
                         </DataTrigger>
                     </Style.Triggers>
                 </Style>
