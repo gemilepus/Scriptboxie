@@ -594,7 +594,7 @@
                         </TextBlock>
                     </ScrollViewer>
 
-                    <Button Click="Updates_Button_Click" Content="{DynamicResource Check_for_Updates}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,0,15,0" MinWidth="110" Style="{StaticResource MahApps.Styles.Button.Square.Accent}" />
+                    <Button Name="Updates_Button" Click="Updates_Button_Click" Content="{DynamicResource Check_for_Updates}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,0,15,0" MinWidth="110" Style="{StaticResource MahApps.Styles.Button.Square.Accent}" />
 
                     <Controls:SplitButton Name="LangSplitButton" HorizontalAlignment="Right" VerticalAlignment="Top" MinWidth="110"  Margin="0,35,15,0" SelectionChanged="LangSplitButton_SelectionChanged">
                         <Controls:SplitButton.Items>

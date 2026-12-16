@@ -40,6 +40,7 @@ using System.Windows.Automation.Provider;
 using System.Windows.Controls.Primitives;
 using System.Reflection;
 using System.Data;
+using System.Threading.Tasks;
 
 namespace Metro
 {
@@ -1752,10 +1753,8 @@ namespace Metro
         }
         private void Btn_About_Click(object sender, RoutedEventArgs e)
         {
-            System.Reflection.Assembly assembly = System.Reflection.Assembly.GetExecutingAssembly();
-
             this.ShowMessageAsync("About",
-                "v" + System.Diagnostics.FileVersionInfo.GetVersionInfo(assembly.Location).FileVersion + "\n"
+                "v" + Updater.CurrentVersion() + "\n"
                 + "Author: " + "gemilepus" + "\n"
                 + "Mail: " + "gemilepus@gmail.com" + "\n"
                 );
@@ -1771,11 +1770,56 @@ namespace Metro
 
         private void NewVersion_PreviewMouseDown(object sender, MouseButtonEventArgs e)
         {
-            ProcessStartInfo psi = new ProcessStartInfo("https://github.com/gemilepus/Scriptboxie/releases")
+            e.Handled = true;
+
+            ShowNewVersionDialog();
+        }
+
+        private async void ShowNewVersionDialog()
+        {
+            try
             {
-                UseShellExecute = true
-            };
-            Process.Start(psi);
+                MetroDialogSettings settings = new MetroDialogSettings
+                {
+                    AffirmativeButtonText = FindResource("Update_Now").ToString(),
+                    NegativeButtonText = FindResource("Open_Releases_Page").ToString(),
+                    FirstAuxiliaryButtonText = FindResource("Update_Close").ToString(),
+                    DialogResultOnCancel = MessageDialogResult.FirstAuxiliary,
+                };
+
+                MessageDialogResult result = await this.ShowMessageAsync("",
+                    FindResource("New_Version_Hint").ToString(),
+                    MessageDialogStyle.AffirmativeAndNegativeAndSingleAuxiliary, settings);
+
+                if (result == MessageDialogResult.Affirmative)
+                {
+                    await UpdateFlowAsync();
+                }
+                else if (result == MessageDialogResult.Negative)
+                {
+                    OpenReleasesPage();
+                }
+            }
+            catch (Exception err)
+            {
+                Console.WriteLine("{0} Exception caught.", err);
+            }
+        }
+
+        private void OpenReleasesPage()
+        {
+            try
+            {
+                ProcessStartInfo psi = new ProcessStartInfo("https://github.com/gemilepus/Scriptboxie/releases")
+                {
+                    UseShellExecute = true
+                };
+                Process.Start(psi);
+            }
+            catch (Exception err)
+            {
+                Console.WriteLine("{0} Exception caught.", err);
+            }
         }
 
         private void MetroWindow_Loaded(object sender, RoutedEventArgs e)
@@ -1941,8 +1985,7 @@ namespace Metro
 
             string tag_name = CheckUpdate();
 
-            System.Reflection.Assembly mAssembly = System.Reflection.Assembly.GetExecutingAssembly();
-            if (!tag_name.ToString().Equals("v" + System.Diagnostics.FileVersionInfo.GetVersionInfo(mAssembly.Location).FileVersion))
+            if (Updater.IsNewer(LatestRelease))
             {
                 if (!tag_name.ToString().Equals(""))
                 {
@@ -3408,23 +3451,38 @@ namespace Metro
         }
 
         private string ReleaseNotes = "";
+        private ReleaseInfo LatestRelease = null;
+        private ProgressDialogController UpdateProgressDialog = null;
+
+        private async Task CloseUpdateProgressDialogAsync()
+        {
+            ProgressDialogController controller = UpdateProgressDialog;
+            UpdateProgressDialog = null;
+
+            if (controller == null)
+            {
+                return;
+            }
+
+            try
+            {
+                if (controller.IsOpen)
+                {
+                    await controller.CloseAsync();
+                }
+            }
+            catch
+            {
+            }
+        }
+
         private string CheckUpdate()
         {
             try
             {
-                const string GITHUB_API = "https://api.github.com/repos/{0}/{1}/releases/latest";
-                WebClient mWebClient = new WebClient();
-                mWebClient.Headers.Add("User-Agent", "Unity web player");
-                Uri uri = new Uri(string.Format(GITHUB_API, "gemilepus", "Scriptboxie"));
-                string releases = mWebClient.DownloadString(uri);
-                Console.WriteLine(releases);
-
-                var deserialize = JsonSerializer.Deserialize<Dictionary<string, object>>(releases);
-                deserialize.TryGetValue("tag_name", out var tag_name);
-                deserialize.TryGetValue("body", out var release_body);
-                ReleaseNotes = (release_body != null) ? release_body.ToString() : "";
-
-                return tag_name.ToString();
+                LatestRelease = Task.Run(() => Updater.GetLatestAsync(CancellationToken.None)).GetAwaiter().GetResult();
+                ReleaseNotes = LatestRelease.Notes;
+                return LatestRelease.Tag;
             }
             catch (Exception err)
             {
@@ -3435,29 +3493,185 @@ namespace Metro
 
         private async void Updates_Button_Click(object sender, RoutedEventArgs e)
         {
+            await UpdateFlowAsync();
+        }
+
+        private async Task UpdateFlowAsync()
+        {
             try
             {
-                string tag_name = CheckUpdate();
+                ReleaseInfo info = await Task.Run(() => Updater.GetLatestAsync(CancellationToken.None));
 
-                System.Reflection.Assembly assembly = System.Reflection.Assembly.GetExecutingAssembly();
-                if (tag_name.ToString().Equals("v" + System.Diagnostics.FileVersionInfo.GetVersionInfo(assembly.Location).FileVersion))
+                if (string.IsNullOrEmpty(info.Tag))
                 {
-                    await this.ShowMessageAsync("", string.Format(FindResource("The_latest_version_is_used").ToString(), tag_name.ToString()));
+                    await this.ShowMessageAsync("", FindResource("Update_Check_Failed").ToString());
+                    return;
                 }
-                else
+
+                if (!Updater.IsNewer(info))
                 {
-                    if (!tag_name.ToString().Equals("")) {
-                        await this.ShowMessageAsync("", string.Format(FindResource("The_current_version_is").ToString(), tag_name.ToString()));
-                        Process p = new Process();
-                        p.StartInfo.UseShellExecute = true;
-                        p.StartInfo.FileName = "https://github.com/gemilepus/Scriptboxie/releases";
-                        p.Start();
+                    await this.ShowMessageAsync("", string.Format(FindResource("The_latest_version_is_used").ToString(), info.Tag));
+                    return;
+                }
+
+                if (!info.HasAsset)
+                {
+                    await this.ShowMessageAsync("", string.Format(FindResource("Update_Failed").ToString(), Updater.AssetMissingMessage));
+                    return;
+                }
+
+                int runningScripts = 0;
+                for (int i = 0; i < _workerThreads.Count; i++)
+                {
+                    if (_workerThreads[i].IsAlive)
+                    {
+                        runningScripts++;
                     }
                 }
+
+                string confirm = string.Format(FindResource("Update_Confirm").ToString(), info.Tag, "v" + Updater.CurrentVersion());
+                if (runningScripts > 0)
+                {
+                    confirm = confirm + "\n\n" + string.Format(FindResource("Update_Running_Scripts").ToString(), runningScripts);
+                }
+
+                if (await this.ShowMessageAsync("", confirm, MessageDialogStyle.AffirmativeAndNegative) != MessageDialogResult.Affirmative)
+                {
+                    return;
+                }
+
+                long needed = info.Size + 350L * 1024 * 1024;
+                if (!Updater.HasFreeSpace(needed))
+                {
+                    await this.ShowMessageAsync("", string.Format(FindResource("Update_Space_Fail").ToString(), (needed / (1024.0 * 1024.0 * 1024.0)).ToString("F1")));
+                    return;
+                }
+
+                Updates_Button.IsEnabled = false;
+                int lastPercent = -1;
+                Progress<long> progress = new Progress<long>(done =>
+                {
+                    if (UpdateProgressDialog == null)
+                    {
+                        return;
+                    }
+
+                    int percent = info.Size > 0 ? (int)Math.Min(100, done * 100 / info.Size) : 0;
+                    if (percent == lastPercent)
+                    {
+                        return;
+                    }
+                    lastPercent = percent;
+
+                    try
+                    {
+                        UpdateProgressDialog.SetMessage(string.Format(FindResource("Update_Downloading").ToString(), percent));
+                        if (info.Size > 0)
+                        {
+                            UpdateProgressDialog.SetProgress(percent / 100.0);
+                        }
+                    }
+                    catch
+                    {
+
+                    }
+                });
+
+                try
+                {
+                    MetroDialogSettings updateSettings = new MetroDialogSettings
+                    {
+                        NegativeButtonText = FindResource("Update_Cancel").ToString(),
+                    };
+
+                    UpdateProgressDialog = await this.ShowProgressAsync("",
+                        string.Format(FindResource("Update_Downloading").ToString(), 0), info.Size <= 0, updateSettings);
+
+                    CancellationTokenSource cancelSource = new CancellationTokenSource();
+                    UpdateProgressDialog.SetCancelable(true);
+                    UpdateProgressDialog.Canceled += (s, ce) =>
+                    {
+                        if (!cancelSource.IsCancellationRequested)
+                        {
+                            cancelSource.Cancel();
+                        }
+                    };
+
+                    bool verified;
+                    try
+                    {
+                        await Task.Run(() => Updater.DownloadAsync(info, Updater.StagedZip, progress, cancelSource.Token));
+                        UpdateProgressDialog.SetCancelable(false);
+                        UpdateProgressDialog.SetIndeterminate();
+                        UpdateProgressDialog.SetMessage("Please wait");
+
+                        verified = await Task.Run(() => Updater.VerifySha256(Updater.StagedZip, info.Sha256));
+                    }
+                    catch (OperationCanceledException)
+                    {
+                        Updater.CleanupStaging();
+                        await CloseUpdateProgressDialogAsync();
+                        return;
+                    }
+                    catch (Exception err)
+                    {
+                        Console.WriteLine("{0} Exception caught.", err);
+                        Updater.CleanupStaging();
+                        await CloseUpdateProgressDialogAsync();
+                        await this.ShowMessageAsync("", string.Format(FindResource("Update_Failed").ToString(), err.Message));
+                        return;
+                    }
+
+                    if (!verified)
+                    {
+                        Updater.CleanupStaging();
+                        await CloseUpdateProgressDialogAsync();
+                        await this.ShowMessageAsync("", FindResource("Update_Sha_Fail").ToString());
+                        return;
+                    }
+
+                    bool extracted = await Task.Run(() => Updater.ExtractExe(Updater.StagedZip, Updater.StagedExe));
+
+                    try
+                    {
+                        File.Delete(Updater.StagedZip);
+                    }
+                    catch
+                    {
+
+                    }
+
+                    if (!extracted)
+                    {
+                        Updater.CleanupStaging();
+                        await CloseUpdateProgressDialogAsync();
+                        await this.ShowMessageAsync("", string.Format(FindResource("Update_Failed").ToString(), "Scriptboxie.exe"));
+                        return;
+                    }
+                }
+                finally
+                {
+                    await CloseUpdateProgressDialogAsync();
+                }
+
+                bool elevated = !IsAdmin && !Updater.InstallDirWritable();
+                if (elevated)
+                {
+                    await this.ShowMessageAsync("", FindResource("Update_Needs_Admin").ToString());
+                }
+
+                Updater.ApplyAndRestart(elevated);
+                this.Close();
+                Environment.Exit(0);
             }
             catch (Exception err)
             {
                 Console.WriteLine("{0} Exception caught.", err);
+                await this.ShowMessageAsync("", string.Format(FindResource("Update_Failed").ToString(), err.Message));
+            }
+            finally
+            {
+                Updates_Button.IsEnabled = true;
             }
         }
 
