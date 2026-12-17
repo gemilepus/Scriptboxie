@@ -1626,12 +1626,17 @@ namespace Metro
         }
         private void CreateMessage(string Param)
         {
-            IntPtr mPrt = FindWindow(null, "Scriptboxie");
-            if (mPrt != IntPtr.Zero)
+            int wParam = int.Parse(Param);
+            IntPtr mPrt = IntPtr.Zero;
+            do
             {
-                int wParam = int.Parse(Param);
-                SendMessage((int)mPrt, (int)MSG_SHOW, wParam, "0x00000001");
+                mPrt = FindWindowEx(IntPtr.Zero, mPrt, null, "Scriptboxie");
+                if (mPrt != IntPtr.Zero)
+                {
+                    SendMessage((int)mPrt, (int)MSG_SHOW, wParam, "0x00000001");
+                }
             }
+            while (mPrt != IntPtr.Zero);
         }
         private void ShowBalloon(string title, string msg)
         {
@@ -1953,7 +1958,7 @@ namespace Metro
 
             mNotifyIcon.Icon = OnIcon;
             mNotifyIcon.ContextMenuStrip = new ContextMenuStrip();
-            ToolStripItem mToolStripItem = mNotifyIcon.ContextMenuStrip.Items.Add("Close Menu", null, this.notifyIcon_Close_Click);
+            ToolStripItem mToolStripItem = mNotifyIcon.ContextMenuStrip.Items.Add(FindResource("Close_Menu").ToString(), null, this.notifyIcon_Close_Click);
             mToolStripItem.Image = Properties.Resources.x;
             mNotifyIcon.ContextMenuStrip.Items.Add(FindResource("Visit_Website").ToString(), null, this.notifyIcon_Visit_Click);
             mNotifyIcon.ContextMenuStrip.Items.Add("-");
@@ -3729,7 +3734,7 @@ namespace Metro
         [DllImport("USER32.DLL", CharSet = CharSet.Unicode)]
         private static extern IntPtr FindWindow(string lpClassName, string lpWindowName);
 
-        [DllImport("user32.dll", SetLastError = true)]
+        [DllImport("user32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
         private static extern IntPtr FindWindowEx(IntPtr hwndParent, IntPtr hwndChildAfter, string lpszClass, string lpszWindow);
 
         // PostMessageA
