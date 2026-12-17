@@ -17,6 +17,8 @@
 
     <system:String x:Key="Clear_screen">Počisti zaslon</system:String>
     <system:String x:Key="Record_Tooltip">To je le grob zapis. Po snemanju prilagodite skript.</system:String>
+    <system:String x:Key="Mouse_Position_Tooltip">Prikaži položaj miške (X,Y).</system:String>
+    <system:String x:Key="Key_Tooltip">npr.: F12,Alt+A,Shift+B,Ctrl+C......Če skript pritisne določeno tipko, je ne uporabljajte kot bližnjico</system:String>
 
     <system:String x:Key="Check_for_Updates">Preveri za posodobitvami</system:String>
     <system:String x:Key="ON_OFF_Option">VKLOP/IZKLOP :</system:String>
@@ -37,6 +39,7 @@
     <system:String x:Key="Toast_Tooltip">Ko se bližnjice vklopijo ali izklopijo, se v spodnjem desnem kotu prikaže majhno obvestilo.</system:String>
     <system:String x:Key="Website">Spletna stran</system:String>
     <system:String x:Key="Website_Note">Če ne veste, kako uporabljati to, si oglejte to spletno stran</system:String>
+    <system:String x:Key="Support_Hint">Če vam je Scriptboxie všeč, ga lahko podprete:</system:String>
 
     <system:String x:Key="File_exists">Datoteka že obstaja!</system:String>
     <system:String x:Key="Save_could_not_be_completed">Shranjevanja ni bilo mogoče dokončati!</system:String>
@@ -59,6 +62,7 @@
     <system:String x:Key="Update_Close">Zapri</system:String>
     <system:String x:Key="Save">Shrani</system:String>
     <system:String x:Key="Done">Končano</system:String>
+    <system:String x:Key="Close_Menu">Zapri meni</system:String>
     <system:String x:Key="Visit_Website">Obiščite spletno stran</system:String>
     <system:String x:Key="HideShow">Skrij/Pokaži</system:String>
     <system:String x:Key="Exit">Izhod</system:String>

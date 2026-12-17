@@ -17,6 +17,8 @@
 
     <system:String x:Key="Clear_screen">Xóa màn hình</system:String>
     <system:String x:Key="Record_Tooltip">Đây chỉ là bản ghi sơ bộ. Vui lòng điều chỉnh kịch bản sau khi ghi</system:String>
+    <system:String x:Key="Mouse_Position_Tooltip">Hiển thị vị trí chuột (X,Y).</system:String>
+    <system:String x:Key="Key_Tooltip">vd: F12,Alt+A,Shift+B,Ctrl+C......Nếu script có nhấn một phím nhất định thì nên tránh dùng phím đó làm phím tắt</system:String>
 
     <system:String x:Key="Check_for_Updates">Kiểm tra Cập nhật</system:String>
     <system:String x:Key="ON_OFF_Option">BẬT/TẮT :</system:String>
@@ -37,6 +39,7 @@
     <system:String x:Key="Toast_Tooltip">Hiện thị một thông báo nhỏ ở góc dưới bên phải khi phím tắt bật hoặc tắt.</system:String>
     <system:String x:Key="Website">Trang web</system:String>
     <system:String x:Key="Website_Note">Nếu bạn không biết cách sử dụng điều này, bạn có thể truy cập trang web này để xem</system:String>
+    <system:String x:Key="Support_Hint">Nếu bạn thích Scriptboxie, bạn có thể ủng hộ nó:</system:String>
 
     <system:String x:Key="File_exists">Tệp đã tồn tại!</system:String>
     <system:String x:Key="Save_could_not_be_completed">Không thể hoàn tất việc lưu!</system:String>
@@ -59,6 +62,7 @@
     <system:String x:Key="Update_Close">Đóng</system:String>
     <system:String x:Key="Save">Lưu</system:String>
     <system:String x:Key="Done">Xong</system:String>
+    <system:String x:Key="Close_Menu">Đóng menu</system:String>
     <system:String x:Key="Visit_Website">Truy cập Website</system:String>
     <system:String x:Key="HideShow">Ẩn/Hiện</system:String>
     <system:String x:Key="Exit">Thoát</system:String>

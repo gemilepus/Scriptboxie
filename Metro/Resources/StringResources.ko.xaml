@@ -17,6 +17,8 @@
 
     <system:String x:Key="Clear_screen">화면 지우기</system:String>
     <system:String x:Key="Record_Tooltip">이것은 단지 대략적인 녹화일 뿐입니다. 녹화 후 스크립트를 조정해 주세요</system:String>
+    <system:String x:Key="Mouse_Position_Tooltip">마우스 위치(X,Y) 표시.</system:String>
+    <system:String x:Key="Key_Tooltip">예: F12,Alt+A,Shift+B,Ctrl+C......스크립트에서 특정 키를 누르는 경우가 있다면 그 키를 단축키로 사용하지 마세요</system:String>
 
     <system:String x:Key="Check_for_Updates">업데이트 확인</system:String>
     <system:String x:Key="ON_OFF_Option">켜짐/꺼짐 :</system:String>
@@ -37,6 +39,7 @@
     <system:String x:Key="Toast_Tooltip">단축키가 켜지거나 끄길 때 화면 오른쪽 아래에 작은 알림을 표시합니다.</system:String>
     <system:String x:Key="Website">웹사이트</system:String>
     <system:String x:Key="Website_Note">사용 방법을 모르면 이 웹사이트를 방문하여 확인할 수 있습니다</system:String>
+    <system:String x:Key="Support_Hint">Scriptboxie가 마음에 드셨다면 후원해 주세요:</system:String>
 
     <system:String x:Key="File_exists">파일이 이미 존재합니다!</system:String>
     <system:String x:Key="Save_could_not_be_completed">저장을 완료할 수 없습니다!</system:String>
@@ -59,6 +62,7 @@
     <system:String x:Key="Update_Close">닫기</system:String>
     <system:String x:Key="Save">저장</system:String>
     <system:String x:Key="Done">완료</system:String>
+    <system:String x:Key="Close_Menu">메뉴 닫기</system:String>
     <system:String x:Key="Visit_Website">웹사이트 방문</system:String>
     <system:String x:Key="HideShow">숨기기/표시</system:String>
     <system:String x:Key="Exit">종료</system:String>

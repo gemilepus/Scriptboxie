@@ -17,6 +17,8 @@
 
     <system:String x:Key="Clear_screen">Clear screen</system:String>
     <system:String x:Key="Record_Tooltip">This is just a rough record. Please adjust the script after recording</system:String>
+    <system:String x:Key="Mouse_Position_Tooltip">Display mouse position(X,Y).</system:String>
+    <system:String x:Key="Key_Tooltip">ex:F12,Alt+A,Shift+B,Ctrl+C......If script has press certain key, should avoid using it as hotkey</system:String>
 
     <system:String x:Key="Check_for_Updates">Check for Updates</system:String>
     <system:String x:Key="ON_OFF_Option">ON/OFF :</system:String>
@@ -37,6 +39,7 @@
     <system:String x:Key="Toast_Tooltip">Show a small notification in the bottom-right corner when the hotkeys turn ON or OFF.</system:String>
     <system:String x:Key="Website">Website</system:String>
     <system:String x:Key="Website_Note">If you don't know how to use this, you can go to this website to have a look</system:String>
+    <system:String x:Key="Support_Hint">If you like Scriptboxie, you can support it:</system:String>
 
     <system:String x:Key="File_exists">File already exists!</system:String>
     <system:String x:Key="Save_could_not_be_completed">Save could not be completed!</system:String>
@@ -59,6 +62,7 @@
     <system:String x:Key="Update_Close">Close</system:String>
     <system:String x:Key="Save">Save</system:String>
     <system:String x:Key="Done">Done</system:String>
+    <system:String x:Key="Close_Menu">Close Menu</system:String>
     <system:String x:Key="Visit_Website">Visit Website</system:String>
     <system:String x:Key="HideShow">Hide/Show</system:String>
     <system:String x:Key="Exit">Exit</system:String>

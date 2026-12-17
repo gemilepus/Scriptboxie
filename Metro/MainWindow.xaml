@@ -105,7 +105,7 @@
                                 <DataGridTextColumn Header="Key" Binding="{Binding Path=eTable_Key}">
                                     <DataGridTextColumn.CellStyle>
                                         <Style TargetType="DataGridCell">
-                                            <Setter Property="ToolTip" Value="ex:F12,Alt+A,Shift+B,Ctrl+C......If script has press certain key, should avoid using it as hotkey" />
+                                            <Setter Property="ToolTip" Value="{DynamicResource Key_Tooltip}" />
                                             <Setter Property="ToolTipService.InitialShowDelay" Value="0"/>
                                             <Setter Property="ToolTipService.BetweenShowDelay" Value="0"/>
                                             <Setter Property="VerticalAlignment" Value="Center"/>
@@ -431,7 +431,7 @@
                         <Image  Height="15" Width="15" Source="img/clean2.png"/>
                     </Button>
 
-                    <ToggleButton ToolTip="Display mouse position(X,Y)." ToolTipService.InitialShowDelay="0" Click="InfoToggleButton_Checked" Name="InfoToggleButton" Height="25" Width="25" HorizontalAlignment="Left" VerticalAlignment="Top"  Margin="0,30,0,0" Style="{DynamicResource MahApps.Styles.Button.Circle}">
+                    <ToggleButton ToolTip="{DynamicResource Mouse_Position_Tooltip}" ToolTipService.InitialShowDelay="0" Click="InfoToggleButton_Checked" Name="InfoToggleButton" Height="25" Width="25" HorizontalAlignment="Left" VerticalAlignment="Top"  Margin="0,30,0,0" Style="{DynamicResource MahApps.Styles.Button.Circle}">
                         <Image  Height="15" Width="15" Source="img/mouse.png"/>
                     </ToggleButton>
                     <Popup Name="InfoPopup" IsOpen="{Binding IsChecked, ElementName=InfoToggleButton}" StaysOpen="True" Placement="Custom" >
@@ -482,7 +482,7 @@
 
         <TextBlock Grid.Row="1" Grid.Column="1"><Run FontSize="12" Foreground="Gray"  Text="{DynamicResource Website_Note}"></Run></TextBlock>
         
-        <TextBlock Grid.Row="2" Grid.ColumnSpan="2"><Run FontSize="16" Foreground="Black">If you like Scriptboxie, you can support it:</Run></TextBlock>
+        <TextBlock Grid.Row="2" Grid.ColumnSpan="2"><Run FontSize="16" Foreground="Black" Text="{DynamicResource Support_Hint}"></Run></TextBlock>
     </Grid>
           
                              <LineBreak/>
