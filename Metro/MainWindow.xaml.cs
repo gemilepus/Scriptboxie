@@ -1978,7 +1978,7 @@ namespace Metro
             HwndSource source = PresentationSource.FromVisual(this) as HwndSource;
             source.AddHook(WndProc);
 
-            UnitTest("Delay", "100");
+           
 
             var assembly = Assembly.GetExecutingAssembly();
             using (Stream stream = assembly.GetManifestResourceStream("Metro.Resources.Documentation.md"))
@@ -1987,8 +1987,20 @@ namespace Metro
                 string result = reader.ReadToEnd();
                 Viewer.Markdown = result;
             }
+        }
 
-            string tag_name = CheckUpdate();
+        private async void _Window_ContentRendered(object sender, EventArgs e)
+        {
+            if (!mSettingHelper.HideOnSatrt)
+            {
+                this.WindowState = WindowState.Normal;
+            }
+            else
+            {
+                this.Hide();
+            }
+
+            string tag_name = await CheckUpdateAsync();
 
             if (Updater.IsNewer(LatestRelease))
             {
@@ -2007,18 +2019,8 @@ namespace Metro
                 }
 
             }
-        }
 
-        private void _Window_ContentRendered(object sender, EventArgs e)
-        {
-            if (!mSettingHelper.HideOnSatrt)
-            {
-                this.WindowState = WindowState.Normal;
-            }
-            else
-            {
-                this.Hide();
-            }
+            UnitTest("Delay", "100");
         }
 
         private void MetroWindow_Closing(object sender, System.ComponentModel.CancelEventArgs e)
@@ -3481,11 +3483,11 @@ namespace Metro
             }
         }
 
-        private string CheckUpdate()
+        private async Task<string> CheckUpdateAsync()
         {
             try
             {
-                LatestRelease = Task.Run(() => Updater.GetLatestAsync(CancellationToken.None)).GetAwaiter().GetResult();
+                LatestRelease = await Updater.GetLatestAsync(CancellationToken.None);
                 ReleaseNotes = LatestRelease.Notes;
                 return LatestRelease.Tag;
             }
