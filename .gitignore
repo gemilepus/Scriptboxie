@@ -10,3 +10,4 @@ Debug/*.*
 /Debug/win-x64
 /Debug/x64
 Metro/Properties/PublishProfiles/FolderProfile.pubxml.user
+Metro/Metro.csproj.user
