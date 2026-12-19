@@ -18,6 +18,7 @@
     <system:String x:Key="Clear_screen">清理畫面</system:String>
     <system:String x:Key="Record_Tooltip">這只是一個粗略的記錄。 錄製後請調整腳本</system:String>
     <system:String x:Key="Mouse_Position_Tooltip">顯示滑鼠位置(X,Y)。</system:String>
+    <system:String x:Key="Snip_Tooltip">選取螢幕範圍並儲存為圖片。</system:String>
     <system:String x:Key="Key_Tooltip">例如：F12、Alt+A、Shift+B、Ctrl+C……如果腳本中會按下某個鍵，就應該避免用那個鍵當作快捷鍵</system:String>
 
     <system:String x:Key="Check_for_Updates">檢查更新</system:String>

@@ -643,7 +643,8 @@ namespace Metro
             interpreter = interpreter.SetVariable("StartPostion_Y", (int)mPoint.Y);
             interpreter = interpreter.SetVariable("StartPosition_X", (int)mPoint.X);
             interpreter = interpreter.SetVariable("StartPosition_Y", (int)mPoint.Y);
-            CreateMessage("9485");
+            if (!Mode.Equals("Test"))
+                CreateMessage("9485");
 
             // random func
             Random RM = new Random();
@@ -1592,7 +1593,8 @@ namespace Metro
                         {
                             string mParam = "1001";
                             int WParam = int.Parse(mParam);
-                            SendMessage((int)mPrt, (int)MSG_SHOW, WParam, "0x00000001");
+                            IntPtr result;
+                            SendMessageTimeout(mPrt, MSG_SHOW, (IntPtr)WParam, IntPtr.Zero, SMTO_ABORTIFHUNG, MSG_TIMEOUT_MS, out result);
                         }
 
                         GC.Collect();
@@ -1633,7 +1635,8 @@ namespace Metro
                 mPrt = FindWindowEx(IntPtr.Zero, mPrt, null, "Scriptboxie");
                 if (mPrt != IntPtr.Zero)
                 {
-                    SendMessage((int)mPrt, (int)MSG_SHOW, wParam, "0x00000001");
+                    IntPtr result;
+                    SendMessageTimeout(mPrt, MSG_SHOW, (IntPtr)wParam, IntPtr.Zero, SMTO_ABORTIFHUNG, MSG_TIMEOUT_MS, out result);
                 }
             }
             while (mPrt != IntPtr.Zero);
@@ -3754,6 +3757,12 @@ namespace Metro
         [DllImport("user32.dll")]
         private static extern int SendMessage(int hWnd, int msg, int wParam, [MarshalAs(UnmanagedType.LPStr)] string lParam);
 
+        [DllImport("user32.dll", SetLastError = true)]
+        private static extern bool SendMessageTimeout(IntPtr hWnd, uint msg, IntPtr wParam, IntPtr lParam, uint fuFlags, uint uTimeout, out IntPtr lpdwResult);
+
+        private const uint SMTO_ABORTIFHUNG = 0x0002;
+        private const uint MSG_TIMEOUT_MS = 2000;
+
         #endregion
 
         #region Image
@@ -3781,6 +3790,50 @@ namespace Metro
             gfxScreenshot.Dispose();
 
             return screenshot;
+        }
+
+        private async void Snip_Btn_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                SnipOverlay overlay = new SnipOverlay();
+                System.Windows.Rect? sel = await overlay.SelectAsync();
+                if (sel == null) { return; }
+
+                await Task.Delay(150);
+
+                Bitmap bmp = makeScreenshot_clip((int)sel.Value.X, (int)sel.Value.Y, (int)sel.Value.Height, (int)sel.Value.Width);
+                try
+                {
+                    System.Windows.Forms.SaveFileDialog saveFileDialog = new System.Windows.Forms.SaveFileDialog();
+                    saveFileDialog.InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.MyPictures);
+                    saveFileDialog.Filter = "png files (*.png)|*.png|jpeg files (*.jpg)|*.jpg";
+                    saveFileDialog.FileName = "snip_" + DateTime.Now.ToString("yyyyMMdd_HHmmss") + ".png";
+                    saveFileDialog.RestoreDirectory = true;
+                    saveFileDialog.ShowDialog();
+
+                    string filePath = saveFileDialog.FileName;
+                    if (!string.IsNullOrEmpty(filePath))
+                    {
+                        if (filePath.EndsWith(".jpg", StringComparison.OrdinalIgnoreCase) || filePath.EndsWith(".jpeg", StringComparison.OrdinalIgnoreCase))
+                        {
+                            bmp.Save(filePath, System.Drawing.Imaging.ImageFormat.Jpeg);
+                        }
+                        else
+                        {
+                            bmp.Save(filePath, System.Drawing.Imaging.ImageFormat.Png);
+                        }
+                    }
+                }
+                finally
+                {
+                    bmp.Dispose();
+                }
+            }
+            catch (Exception err)
+            {
+                ErrorLog.Write("Snip_Btn_Click", err);
+            }
         }
 
         private String RunTemplateMatch(Mat rec, Mat template, string Mode, double mThreshold)

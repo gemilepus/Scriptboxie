@@ -18,6 +18,7 @@
     <system:String x:Key="Clear_screen">Clear screen</system:String>
     <system:String x:Key="Record_Tooltip">This is just a rough record. Please adjust the script after recording</system:String>
     <system:String x:Key="Mouse_Position_Tooltip">Display mouse position(X,Y).</system:String>
+    <system:String x:Key="Snip_Tooltip">Select a screen region and save it as an image.</system:String>
     <system:String x:Key="Key_Tooltip">ex:F12,Alt+A,Shift+B,Ctrl+C......If script has press certain key, should avoid using it as hotkey</system:String>
 
     <system:String x:Key="Check_for_Updates">Check for Updates</system:String>

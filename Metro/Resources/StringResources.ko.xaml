@@ -18,6 +18,7 @@
     <system:String x:Key="Clear_screen">화면 지우기</system:String>
     <system:String x:Key="Record_Tooltip">이것은 단지 대략적인 녹화일 뿐입니다. 녹화 후 스크립트를 조정해 주세요</system:String>
     <system:String x:Key="Mouse_Position_Tooltip">마우스 위치(X,Y) 표시.</system:String>
+    <system:String x:Key="Snip_Tooltip">화면에서 영역을 선택하여 이미지로 저장합니다.</system:String>
     <system:String x:Key="Key_Tooltip">예: F12,Alt+A,Shift+B,Ctrl+C......스크립트에서 특정 키를 누르는 경우가 있다면 그 키를 단축키로 사용하지 마세요</system:String>
 
     <system:String x:Key="Check_for_Updates">업데이트 확인</system:String>

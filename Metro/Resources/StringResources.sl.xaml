@@ -18,6 +18,7 @@
     <system:String x:Key="Clear_screen">Počisti zaslon</system:String>
     <system:String x:Key="Record_Tooltip">To je le grob zapis. Po snemanju prilagodite skript.</system:String>
     <system:String x:Key="Mouse_Position_Tooltip">Prikaži položaj miške (X,Y).</system:String>
+    <system:String x:Key="Snip_Tooltip">Izberite območje zaslona in shranite kot sliko.</system:String>
     <system:String x:Key="Key_Tooltip">npr.: F12,Alt+A,Shift+B,Ctrl+C......Če skript pritisne določeno tipko, je ne uporabljajte kot bližnjico</system:String>
 
     <system:String x:Key="Check_for_Updates">Preveri za posodobitvami</system:String>

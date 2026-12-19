@@ -86,6 +86,7 @@
   </ItemGroup>
   <ItemGroup>
     <Resource Include="img\clean2.png" />
+    <Resource Include="img\snip.png" />
   </ItemGroup>
   <ItemGroup>
     <Resource Include="img\clipboard.png" />

@@ -18,6 +18,7 @@
     <system:String x:Key="Clear_screen">Xóa màn hình</system:String>
     <system:String x:Key="Record_Tooltip">Đây chỉ là bản ghi sơ bộ. Vui lòng điều chỉnh kịch bản sau khi ghi</system:String>
     <system:String x:Key="Mouse_Position_Tooltip">Hiển thị vị trí chuột (X,Y).</system:String>
+    <system:String x:Key="Snip_Tooltip">Chọn vùng màn hình và lưu thành hình ảnh.</system:String>
     <system:String x:Key="Key_Tooltip">vd: F12,Alt+A,Shift+B,Ctrl+C......Nếu script có nhấn một phím nhất định thì nên tránh dùng phím đó làm phím tắt</system:String>
 
     <system:String x:Key="Check_for_Updates">Kiểm tra Cập nhật</system:String>

@@ -434,6 +434,13 @@
                     <ToggleButton ToolTip="{DynamicResource Mouse_Position_Tooltip}" ToolTipService.InitialShowDelay="0" Click="InfoToggleButton_Checked" Name="InfoToggleButton" Height="25" Width="25" HorizontalAlignment="Left" VerticalAlignment="Top"  Margin="0,30,0,0" Style="{DynamicResource MahApps.Styles.Button.Circle}">
                         <Image  Height="15" Width="15" Source="img/mouse.png"/>
                     </ToggleButton>
+
+                    <Button ToolTip="{DynamicResource Snip_Tooltip}" ToolTipService.InitialShowDelay="0"
+                            Name="Snip_Btn" FocusVisualStyle="{x:Null}"
+                            Height="25" Width="25" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="0,60,0,0" Style="{DynamicResource MahApps.Styles.Button.Circle}" Click="Snip_Btn_Click">
+                        <Image Height="15" Width="15" Source="img/snip.png"/>
+                    </Button>
+
                     <Popup Name="InfoPopup" IsOpen="{Binding IsChecked, ElementName=InfoToggleButton}" StaysOpen="True" Placement="Custom" >
                         <Border Background="White">
                             <TextBlock Name="PopupText"></TextBlock>
