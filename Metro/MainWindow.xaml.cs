@@ -103,6 +103,75 @@ namespace Metro
             m_GlobalHook.Dispose();
         }
 
+        #region KeepWarm
+        private const int KeepWarm_IntervalMs = 30000;
+        private System.Threading.Timer mKeepWarmTimer;
+        private readonly object mKeepWarmLock = new object();
+
+        private void StartKeepWarm()
+        {
+            if (mKeepWarmTimer != null) return;
+            mKeepWarmTimer = new System.Threading.Timer(KeepWarmTick, null, KeepWarm_IntervalMs, KeepWarm_IntervalMs);
+        }
+
+        private void StopKeepWarm()
+        {
+            if (mKeepWarmTimer != null)
+            {
+                mKeepWarmTimer.Dispose();
+                mKeepWarmTimer = null;
+            }
+        }
+
+        private void KeepWarmTick(object state)
+        {
+            if (!Monitor.TryEnter(mKeepWarmLock)) return;
+            try
+            {
+                if (eDataTable != null && eDataTable.Count > 0)
+                {
+                    string keepWarmPath = eDataTable[0].eTable_Path;
+                    if (!string.IsNullOrEmpty(keepWarmPath))
+                    {
+                        if (keepWarmPath.IndexOf(":") == -1)
+                        {
+                            keepWarmPath = System.IO.Path.GetDirectoryName(Process.GetCurrentProcess().MainModule.FileName) + "\\" + keepWarmPath;
+                        }
+                        if (File.Exists(keepWarmPath))
+                        {
+                            Load_Script_to_DataTable(keepWarmPath);
+                        }
+                    }
+                }
+
+                Interpreter keepWarmInterpreter = new Interpreter();
+                keepWarmInterpreter = keepWarmInterpreter.SetVariable("KeepWarmX", 1);
+                keepWarmInterpreter = keepWarmInterpreter.SetFunction("KeepWarmFunc", new Func<int, int>(x => x + 1));
+                keepWarmInterpreter.Eval("KeepWarmFunc(KeepWarmX) * 2 + 3");
+                keepWarmInterpreter.DetectIdentifiers("KeepWarmX");
+
+                WindowsInput.InputSimulator keepWarmInput = new WindowsInput.InputSimulator();
+
+                try
+                {
+                    using (Mat keepWarmMat = new Mat(1, 1, MatType.CV_8UC1))
+                    {
+                        keepWarmMat.Set<byte>(0, 0, 0);
+                    }
+                }
+                catch { }
+            }
+            catch (Exception ex)
+            {
+                ErrorLog.Write("KeepWarm", ex);
+            }
+            finally
+            {
+                Monitor.Exit(mKeepWarmLock);
+            }
+        }
+        #endregion
+
         private void GlobalHookKeyPress(object sender, KeyPressEventArgs e)
         {
             if (Btn_Toggle.IsOn == true && Btn_Toggle.IsMouseOver == false)
@@ -429,18 +498,19 @@ namespace Metro
                                 Console.WriteLine("{0} Exception caught.", ex);
                             }
                             _workerThreads[i] = null;
+                            int index = i;
 
                             _workerThreads[i] = new Thread(() =>
                             {
                                 try
                                 {
-                                    if (eDataTable[i].eTable_Path.IndexOf(":") == -1)
+                                    if (eDataTable[index].eTable_Path.IndexOf(":") == -1)
                                     {
-                                        Script(Load_Script_to_DataTable(System.IO.Path.GetDirectoryName(Process.GetCurrentProcess().MainModule.FileName) + "\\" + eDataTable[i].eTable_Path), "Def");
+                                        Script(Load_Script_to_DataTable(System.IO.Path.GetDirectoryName(Process.GetCurrentProcess().MainModule.FileName) + "\\" + eDataTable[index].eTable_Path), "Def");
                                     }
                                     else
                                     {
-                                        Script(Load_Script_to_DataTable(eDataTable[i].eTable_Path), "Def");
+                                        Script(Load_Script_to_DataTable(eDataTable[index].eTable_Path), "Def");
                                     }
                                 }
                                 catch (Exception ex)
@@ -528,22 +598,24 @@ namespace Metro
                             Console.WriteLine(eDataTable[i].eTable_Path);
 
                             _workerThreads[i] = null;
+                            int index = i;
                             _workerThreads[i] = new Thread(() =>
                             {
                                 try
                                 {
-                                    if (eDataTable[i].eTable_Path.IndexOf(":") == -1)
+                                    if (eDataTable[index].eTable_Path.IndexOf(":") == -1)
                                     {
-                                        Script(Load_Script_to_DataTable(System.IO.Path.GetDirectoryName(Process.GetCurrentProcess().MainModule.FileName) + "\\" + eDataTable[i].eTable_Path), "Def");
+                                        Script(Load_Script_to_DataTable(System.IO.Path.GetDirectoryName(Process.GetCurrentProcess().MainModule.FileName) + "\\" + eDataTable[index].eTable_Path), "Def");
                                     }
                                     else
                                     {
-                                        Script(Load_Script_to_DataTable(eDataTable[i].eTable_Path), "Def");
+                                        Script(Load_Script_to_DataTable(eDataTable[index].eTable_Path), "Def");
                                     }
                                 }
                                 catch (Exception ex)
                                 {
                                     Console.WriteLine("{0} Exception caught.", ex);
+                                    ErrorLog.Write("HotkeyScript", ex);
 
                                 }
                                 finally
@@ -575,23 +647,25 @@ namespace Metro
                             Console.WriteLine("{0} Exception caught.", ex);
                         }
                         _workerThreads[i] = null;
+                        int index = i;
 
                         _workerThreads[i] = new Thread(() =>
                         {
                             try
                             {
-                                if (eDataTable[i].eTable_Path.IndexOf(":") == -1)
+                                if (eDataTable[index].eTable_Path.IndexOf(":") == -1)
                                 {
-                                    Script(Load_Script_to_DataTable(System.IO.Path.GetDirectoryName(Process.GetCurrentProcess().MainModule.FileName) + "\\" + eDataTable[i].eTable_Path), "Def");
+                                    Script(Load_Script_to_DataTable(System.IO.Path.GetDirectoryName(Process.GetCurrentProcess().MainModule.FileName) + "\\" + eDataTable[index].eTable_Path), "Def");
                                 }
                                 else
                                 {
-                                    Script(Load_Script_to_DataTable(eDataTable[i].eTable_Path), "Def");
+                                    Script(Load_Script_to_DataTable(eDataTable[index].eTable_Path), "Def");
                                 }
                             }
                             catch (Exception ex)
                             {
                                 Console.WriteLine("{0} Exception caught.", ex);
+                                    ErrorLog.Write("HotkeyScript", ex);
                             }
                             finally
                             {
@@ -620,6 +694,7 @@ namespace Metro
         private float ScaleX, ScaleY;
         private int OffsetX, OffsetY;
         private string copy = "";
+        private readonly ManualResetEventSlim mClipboardWritten = new ManualResetEventSlim(false);
 
         private void Script(List<MainTable> minDataTable,string Mode)
         {
@@ -1209,7 +1284,13 @@ namespace Metro
                                 if (Event.Length == 0 || V.Get_EventValue(mDoSortedList, Event[0]) != null)
                                 {
                                     copy = CommandData;
+                                    mClipboardWritten.Reset();
                                     CreateMessage("9486");
+
+                                    if (!mClipboardWritten.Wait(30000))
+                                    {
+                                        ErrorLog.Write("WriteClipboard timeout (clipboard write not confirmed)", null);
+                                    }
                                 }
 
                                 break;
@@ -1525,7 +1606,8 @@ namespace Metro
 
                 if (msgParam.Equals("9486"))
                 {
-                    ClipboardSafe.SetText(copy);
+                    bool written = ClipboardSafe.SetText(copy);
+                    if (written) mClipboardWritten.Set();
                 }
 
                 if (msgParam.Equals("9485"))
@@ -1940,6 +2022,8 @@ namespace Metro
 
             KListener();
 
+            StartKeepWarm();
+
             Main_GlobalKeyUpHook = Hook.GlobalEvents();
             Main_GlobalKeyUpHook.KeyUp += Main_GlobalHookKeyUp;
 
@@ -2030,6 +2114,7 @@ namespace Metro
         {
             mSettingHelper.Save(this);
             UnKListener();
+            StopKeepWarm();
             
             // Stop all thread
             for (int i = 0; i < _workerThreads.Count; i++)
@@ -2240,15 +2325,16 @@ namespace Metro
                 {
                     Console.WriteLine(i + " " + eDataTable[i].eTable_Path);
                     string mScript_Local = eDataTable[i].eTable_Path;
+                    int index = i;
                     Thread TempThread = new Thread(() =>
                     {
                         try
                         {
-                            if (eDataTable[i].eTable_Path.IndexOf(":") == -1) {
-                                Script(Load_Script_to_DataTable(System.IO.Path.GetDirectoryName(Process.GetCurrentProcess().MainModule.FileName) + "\\" + eDataTable[i].eTable_Path), "Def");
+                            if (eDataTable[index].eTable_Path.IndexOf(":") == -1) {
+                                Script(Load_Script_to_DataTable(System.IO.Path.GetDirectoryName(Process.GetCurrentProcess().MainModule.FileName) + "\\" + eDataTable[index].eTable_Path), "Def");
                             }
                             else {
-                                Script(Load_Script_to_DataTable(eDataTable[i].eTable_Path), "Def");
+                                Script(Load_Script_to_DataTable(eDataTable[index].eTable_Path), "Def");
                             }
                         }
                         catch (Exception ex)
@@ -2288,12 +2374,13 @@ namespace Metro
                             Console.WriteLine("{0} Exception caught.", ex);
                         }
                         _workerThreads[i] = null;
+                        int index = i;
 
                         _workerThreads[i] = new Thread(() =>
                         {
                             try
                             {
-                                Script(Load_Script_to_DataTable(eDataTable[i].eTable_Path), "Def");
+                                Script(Load_Script_to_DataTable(eDataTable[index].eTable_Path), "Def");
                             }
                             catch (Exception ex)
                             {
