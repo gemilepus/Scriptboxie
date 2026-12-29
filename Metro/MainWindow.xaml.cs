@@ -160,6 +160,15 @@ namespace Metro
                     }
                 }
                 catch { }
+
+                try
+                {
+                    if (IsLoaded && Dispatcher != null && !Dispatcher.HasShutdownStarted)
+                    {
+                        Dispatcher.BeginInvoke(new Action(UIWarm));
+                    }
+                }
+                catch { }
             }
             catch (Exception ex)
             {
@@ -168,6 +177,92 @@ namespace Metro
             finally
             {
                 Monitor.Exit(mKeepWarmLock);
+            }
+        }
+
+        private void UIWarm()
+        {
+            try
+            {
+                if (mNotifyIcon != null)
+                {
+                    mNotifyIcon.BalloonTipTitle = "";
+                }
+
+                Toast.Warm();
+                try { this.UpdateLayout(); } catch { }
+            }
+            catch (Exception ex)
+            {
+                ErrorLog.Write("UIWarm", ex);
+            }
+        }
+        #endregion
+
+        #region RenderWarmer
+        private System.Windows.Window mRenderWarmer;
+        private System.Windows.Threading.DispatcherTimer mRenderWarmerTimer;
+
+        [DllImport("user32.dll")]
+        private static extern int GetWindowLongW(IntPtr hWnd, int nIndex);
+        [DllImport("user32.dll")]
+        private static extern int SetWindowLongW(IntPtr hWnd, int nIndex, int dwNewLong);
+        private const int GWL_EXSTYLE = -20;
+        private const int WS_EX_TOOLWINDOW = 0x00000080;
+        private const int WS_EX_TRANSPARENT = 0x00000020;
+
+        // Keep window
+        private void StartRenderWarmer()
+        {
+            if (mRenderWarmer != null) return;
+
+            mRenderWarmer = new System.Windows.Window
+            {
+                Width = 1,
+                Height = 1,
+                WindowStyle = System.Windows.WindowStyle.None,
+                ResizeMode = System.Windows.ResizeMode.NoResize,
+                ShowInTaskbar = false,
+                ShowActivated = false,
+                Topmost = false,
+                Focusable = false,
+                IsHitTestVisible = false,
+                Background = System.Windows.Media.Brushes.Black,
+                Left = -32000,
+                Top = -32000,
+            };
+
+            WindowInteropHelper helper = new WindowInteropHelper(mRenderWarmer);
+            mRenderWarmer.SourceInitialized += (s, e) =>
+            {
+                IntPtr hwnd = helper.Handle;
+                SetWindowLongW(hwnd, GWL_EXSTYLE, GetWindowLongW(hwnd, GWL_EXSTYLE) | WS_EX_TOOLWINDOW | WS_EX_TRANSPARENT);
+            };
+
+            mRenderWarmer.Show();
+
+            mRenderWarmerTimer = new System.Windows.Threading.DispatcherTimer
+            {
+                Interval = TimeSpan.FromSeconds(2)
+            };
+            mRenderWarmerTimer.Tick += (s, e) =>
+            {
+                if (mRenderWarmer != null) mRenderWarmer.InvalidateVisual();
+            };
+            mRenderWarmerTimer.Start();
+        }
+
+        private void StopRenderWarmer()
+        {
+            if (mRenderWarmerTimer != null)
+            {
+                mRenderWarmerTimer.Stop();
+                mRenderWarmerTimer = null;
+            }
+            if (mRenderWarmer != null)
+            {
+                mRenderWarmer.Close();
+                mRenderWarmer = null;
             }
         }
         #endregion
@@ -1725,15 +1820,15 @@ namespace Metro
         }
         private void ShowBalloon(string title, string msg)
         {
-            // Hide BalloonTip
-            if (mNotifyIcon.Visible)
-            {
-                mNotifyIcon.Visible = false;
-                mNotifyIcon.Visible = true;
-            }
-
             if (mSettingHelper.ShowBalloon)
             {
+                // Hide BalloonTip
+                if (mNotifyIcon.Visible)
+                {
+                    mNotifyIcon.Visible = false;
+                    mNotifyIcon.Visible = true;
+                }
+
                 mNotifyIcon.ShowBalloonTip(500, title, msg, ToolTipIcon.None);
             }
         }
@@ -2024,6 +2119,10 @@ namespace Metro
 
             StartKeepWarm();
 
+            // Process Priority
+            try { Process.GetCurrentProcess().PriorityClass = ProcessPriorityClass.AboveNormal; } catch { }
+            try { StartRenderWarmer(); } catch { }
+
             Main_GlobalKeyUpHook = Hook.GlobalEvents();
             Main_GlobalKeyUpHook.KeyUp += Main_GlobalHookKeyUp;
 
@@ -2115,6 +2214,7 @@ namespace Metro
             mSettingHelper.Save(this);
             UnKListener();
             StopKeepWarm();
+            StopRenderWarmer();
             
             // Stop all thread
             for (int i = 0; i < _workerThreads.Count; i++)
@@ -3894,7 +3994,7 @@ namespace Metro
                 {
                     System.Windows.Forms.SaveFileDialog saveFileDialog = new System.Windows.Forms.SaveFileDialog();
                     saveFileDialog.InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.MyPictures);
-                    saveFileDialog.Filter = "png files (*.png)|*.png|jpeg files (*.jpg)|*.jpg";
+                    saveFileDialog.Filter = "png files (*.png)|*.png";
                     saveFileDialog.FileName = "snip_" + DateTime.Now.ToString("yyyyMMdd_HHmmss") + ".png";
                     saveFileDialog.RestoreDirectory = true;
                     saveFileDialog.ShowDialog();
@@ -3902,14 +4002,7 @@ namespace Metro
                     string filePath = saveFileDialog.FileName;
                     if (!string.IsNullOrEmpty(filePath))
                     {
-                        if (filePath.EndsWith(".jpg", StringComparison.OrdinalIgnoreCase) || filePath.EndsWith(".jpeg", StringComparison.OrdinalIgnoreCase))
-                        {
-                            bmp.Save(filePath, System.Drawing.Imaging.ImageFormat.Jpeg);
-                        }
-                        else
-                        {
-                            bmp.Save(filePath, System.Drawing.Imaging.ImageFormat.Png);
-                        }
+                        bmp.Save(filePath, System.Drawing.Imaging.ImageFormat.Png);
                     }
                 }
                 finally

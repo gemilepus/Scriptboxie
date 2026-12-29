@@ -83,8 +83,7 @@ namespace Metro
             {
                 if (_closing)
                 {
-                    Close();
-                    if (_current == this) _current = null;
+                    Hide();
                 }
             };
 
@@ -129,11 +128,18 @@ namespace Metro
         {
             if (_current == null) return;
             Toast t = _current;
-            _current = null;
             t._timer.Stop();
             t._closing = false;
             t.BeginAnimation(OpacityProperty, null);
-            if (t.IsVisible) t.Close();
+            t.Opacity = 0;
+            t.Hide();
+        }
+
+        internal static void Warm()
+        {
+            Toast warm = new Toast();
+            warm.Show();
+            warm.Close();
         }
 
         private void Reposition()
